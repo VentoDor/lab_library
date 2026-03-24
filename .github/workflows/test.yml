@@ -1,0 +1,37 @@
+name: Cross-platform test
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Compile on macOS
+        if: runner.os == 'macOS'
+        run: |
+          cd src
+          gcc -shared -fPIC mylib.c -o libmylib.dylib
+
+      - name: Compile on Linux
+        if: runner.os == 'Linux'
+        run: |
+          cd src
+          gcc -shared -fPIC mylib.c -o libmylib.so
+
+      - name: Run Python
+        run: |
+          cd python
+          python main.py
